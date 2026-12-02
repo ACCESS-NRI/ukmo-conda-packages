@@ -25,13 +25,13 @@ requirements:
     - esmpy
     - f90nml
     - gdal
-    - mule-base
+    - mule-base=2026.09.1
     - numba
     - pykdtree
     - python-stratify
-    - shumlib
+    - shumlib=2025.10.1
     - iris
-    - um-spiral-search
+    - um-spiral-search=2026.09.1
 
 test:
   source_files:
