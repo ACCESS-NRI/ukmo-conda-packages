@@ -1,0 +1,57 @@
+name: Conda build test
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'packages/**'
+
+jobs:
+  get-changed-packages:
+    name: Get changed packages
+    runs-on: ubuntu-latest
+    outputs:
+      changed_packages: ${{ steps.get-changed-packages.outputs.changes }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Get changed packages
+        id: get-changed-packages
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          filters: |
+            ants:
+              - 'packages/ants/**'
+            mule:
+              - 'packages/mule/**'
+            shumlib:
+              - 'packages/shumlib/**'
+            ugants:
+              - 'packages/ugants/**'
+  
+  test-conda-build:
+    name: Test conda build for ${{ matrix.package }}
+    runs-on: ubuntu-latest
+    needs: get-changed-packages
+    strategy:
+      matrix:
+        package: ${{ fromJSON(needs.get-changed-packages.outputs.changed_packages) }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+      
+      - name: Set up micromamba
+        uses: mamba-org/setup-micromamba@f457c30a868e4760d3a6fcea5f25dc655b8edf39 #v3.2.1
+        with:
+          environment-file: env-build.yml
+
+      - name: Build ${{ matrix.package }} conda package
+        id: conda-build
+        uses: ACCESS-NRI/action-build-and-upload-conda-packages@v3.1.0
+        with:
+          meta_yaml_dir: packages/${{ matrix.package }}/recipe
+          user: ${{ secrets.ANACONDA_USERNAME }}
+          token: ${{ secrets.ANACONDA_TOKEN }}
+          upload: false
+          conda_build_args: -c accessnri -c conda-forge -c nodefaults
