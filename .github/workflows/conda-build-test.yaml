@@ -46,6 +46,26 @@ jobs:
         with:
           environment-file: env-build.yml
 
+      - name: Get latest ${{ matrix.package }} version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Get the GitHub repository from the 'git_url' in the recipe
+          github_repo_url=$(
+            awk '/^[[:space:]]*git_url:/ {print $2}' "packages/${{ matrix.package }}/recipe/meta.yaml"
+          )
+          owner_repo="${github_repo_url#https://github.com/}"
+          owner_repo="${owner_repo%.git}"
+          latest_version=$(gh release view --repo "$owner_repo" --json tagName -q ".tagName")
+          if [ -z "$latest_version" ]; then
+            echo "::error::No releases found for '${{ matrix.package }}' in the GitHub repository '$owner_repo'."
+            exit 1
+          fi
+          echo "Latest version of '${{ matrix.package }}': $latest_version"
+          # Needed as an env variable for the conda recipe
+          echo "Latest ${{ matrix.package }} version found: $latest_version"
+          echo "VERSION=$latest_version" >> "$GITHUB_ENV"
+
       - name: Build ${{ matrix.package }} conda package
         id: conda-build
         uses: ACCESS-NRI/action-build-and-upload-conda-packages@v3.1.0
