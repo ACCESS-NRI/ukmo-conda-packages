@@ -18,18 +18,19 @@ requirements:
     - setuptools
   run:
     - python
-    - numpy<2
+    - numpy
     - cartopy
     - dask
-    - esmf=8.4.2=mpi_mpich_h2a0de38_103
-    - esmpy=8.4.2
+    - esmf=*=nompi_*
+    - esmpy
     - f90nml
     - gdal
     - mule-base
     - numba
     - pykdtree
     - python-stratify
-    - scitools-iris=3.7.1
+    - shumlib
+    - iris
     - um-spiral-search
 
 test:
