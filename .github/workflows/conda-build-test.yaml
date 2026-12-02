@@ -69,6 +69,8 @@ jobs:
       - name: Build ${{ matrix.package }} conda package
         id: conda-build
         uses: ACCESS-NRI/action-build-and-upload-conda-packages@v3.1.0
+        env:
+          GIT_HASH: ${{ github.sha }}
         with:
           meta_yaml_dir: packages/${{ matrix.package }}/recipe
           user: ${{ secrets.ANACONDA_USERNAME }}
