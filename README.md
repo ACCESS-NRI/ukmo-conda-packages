@@ -1,5 +1,8 @@
 # UK Met Office Conda Packages
 
+> [!WARNING]  
+> This repository is stale and all its workflows have been disabled. Efforts have now shifted to release the packages below through conda-forge.
+
 This repository automates the packaging and distribution of selected [UK Met Office (UKMO)](https://www.metoffice.gov.uk/) software (licensed under the BSD 3-Clause license) as Conda packages.
 The built packages are distributed on the [accessnri Anaconda channel](https://anaconda.org/accessnri).
 
